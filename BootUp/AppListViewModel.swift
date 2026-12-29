@@ -23,7 +23,7 @@ class AppListViewModel: ObservableObject {
     private let store = ManagedSettingsStore()
 
     init() {
-        selection             = data.activitySelection
+        selection             = Self.makeSelection(from: data.activitySelection)
         globalDuration        = data.cooldownDuration
         gracePeriod           = data.gracePeriod
         appNames              = data.appNames
@@ -121,8 +121,8 @@ class AppListViewModel: ObservableObject {
     // Selection — save and apply shields
 
     func save(newSelection: FamilyActivitySelection) {
-        selection = newSelection
-        data.activitySelection = newSelection
+        selection = Self.makeSelection(from: newSelection)
+        data.activitySelection = selection
         applyShields()
     }
 
@@ -143,5 +143,14 @@ class AppListViewModel: ObservableObject {
     func applyShields() {
         let tokens = selection.applicationTokens
         store.shield.applications = tokens.isEmpty ? nil : tokens
+    }
+    
+    // github issue 2 fix. fixes family activity catergory pick doing nothing
+    private static func makeSelection(from source: FamilyActivitySelection) -> FamilyActivitySelection {
+        var s = FamilyActivitySelection(includeEntireCategory: true)
+        s.applicationTokens = source.applicationTokens
+        s.categoryTokens = source.categoryTokens
+        s.webDomainTokens = source.webDomainTokens
+        return s
     }
 }
