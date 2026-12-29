@@ -26,7 +26,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         }
 
         return ShieldConfiguration(
-            backgroundBlurStyle: .dark,
+            backgroundBlurStyle: .systemChromeMaterialDark,
             backgroundColor: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1.0),
             icon: UIImage(systemName: "power",
                 withConfiguration: UIImage.SymbolConfiguration(
@@ -55,7 +55,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             ),
             secondaryButtonLabel: ShieldConfiguration.Label(
                 text: "STAND DOWN",
-                color: UIColor(red: 0.18, green: 1.0, blue: 0.45, alpha: 0.4)
+                color: UIColor(red: 0.18, green: 1.0, blue: 0.45, alpha: 1.0)
             )
         )
     }

@@ -1,0 +1,20 @@
+diff --git a/BootUp/AppListViewModel.swift b/BootUp/AppListViewModel.swift
+index 134f38e..2e4ff97 100644
+--- a/BootUp/AppListViewModel.swift
++++ b/BootUp/AppListViewModel.swift
+@@ -24,6 +24,7 @@ class AppListViewModel: ObservableObject {
+ 
+     init() {
+         selection             = data.activitySelection
++        selection.includeEntireCategory = true
+         globalDuration        = data.cooldownDuration
+         gracePeriod           = data.gracePeriod
+         appNames              = data.appNames
+@@ -121,6 +122,7 @@ class AppListViewModel: ObservableObject {
+     // Selection — save and apply shields
+ 
+     func save(newSelection: FamilyActivitySelection) {
++        newSelection.includeEntireCategory = true
+         selection = newSelection
+         data.activitySelection = newSelection
+         applyShields()
