@@ -30,6 +30,7 @@ struct ShieldLoadingView: View {
     let appName: String
     let bundleID: String
     let totalDuration: Double
+    let bootID: UUID
     var onComplete: () -> Void
 
     @State private var currentPercent: Int = 0
@@ -112,6 +113,10 @@ struct ShieldLoadingView: View {
             .padding(.horizontal, 32)
         }
         .onAppear {
+            // Resume an interrupted boot instead of restarting from zero
+            if let saved = SharedDataManager.shared.bootProgress(forBundleID: bundleID) {
+                currentPercent = min(saved, 99)
+            }
             startPercentTimer()
             startLineTimer()
         }
@@ -147,17 +152,23 @@ struct ShieldLoadingView: View {
         let delay = averageDelay * multiplier
 
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            // a newer boot replaced this view
+            guard self.bootID.uuidString == SharedDataManager.shared.activeBootID else { return }
+
             self.currentPercent += 1
 
             if self.currentPercent >= 100 {
                 self.isComplete = true
+                SharedDataManager.shared.clearBootProgress(forBundleID: self.bundleID)
                 // Show "READY." for a moment before completing
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     self.onComplete()
                 }
             } else {
+                SharedDataManager.shared.setBootProgress(self.currentPercent, forBundleID: self.bundleID)
                 self.scheduleNextIncrement()
             }
+
         }
     }
 

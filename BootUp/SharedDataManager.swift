@@ -223,4 +223,41 @@ class SharedDataManager {
         current.removeValue(forKey: bundleID)
         launchPasses = current
     }
+    
+    // lets an interrupted boot sequence resume where it left off
+
+    var activeBootID: String {
+        get { defaults.string(forKey: "activeBootID") ?? "" }
+        set { defaults.set(newValue, forKey: "activeBootID") }
+    }
+
+    private var bootProgressStore: [String: Int] {
+        get {
+            guard let data = defaults.data(forKey: "bootProgress"),
+                  let decoded = try? JSONDecoder().decode([String: Int].self, from: data)
+            else { return [:] }
+            return decoded
+        }
+        set {
+            guard let encoded = try? JSONEncoder().encode(newValue) else { return }
+            defaults.set(encoded, forKey: "bootProgress")
+        }
+    }
+
+    func bootProgress(forBundleID bundleID: String) -> Int? {
+        bootProgressStore[bundleID]
+    }
+
+    func setBootProgress(_ percent: Int, forBundleID bundleID: String) {
+        var current = bootProgressStore
+        current[bundleID] = percent
+        bootProgressStore = current
+    }
+
+    func clearBootProgress(forBundleID bundleID: String) {
+        var current = bootProgressStore
+        current.removeValue(forKey: bundleID)
+        bootProgressStore = current
+    }
+
 }

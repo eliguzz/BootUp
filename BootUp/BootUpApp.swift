@@ -22,6 +22,8 @@ struct BootUpApp: App {
     @State private var targetAppName: String = ""
     @State private var shieldDuration: Double = 30
     @State private var isAwaitingManualReturn: Bool = false
+    @State private var bootID = UUID()
+
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var isShowingOnboarding: Bool = false
@@ -54,8 +56,15 @@ struct BootUpApp: App {
                         appName: targetAppName,
                         bundleID: targetBundleID,
                         totalDuration: shieldDuration,
-                        onComplete: handleTimerComplete
+                        bootID: bootID,
+                        onComplete: { [staleBoot = bootID] in
+                            guard staleBoot == self.bootID else { return }
+                            self.handleTimerComplete()
+                        }
                     )
+                    .id(bootID)
+
+
                 }
             }
             .preferredColorScheme(.dark)
@@ -112,6 +121,8 @@ struct BootUpApp: App {
         targetBundleID = bundle
         targetAppName  = name
         shieldDuration = duration
+        bootID = UUID()
+        SharedDataManager.shared.activeBootID = bootID.uuidString
 
         launchState = .shield
     }
