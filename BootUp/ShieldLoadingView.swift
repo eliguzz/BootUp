@@ -118,8 +118,9 @@ struct ShieldLoadingView: View {
                 currentPercent = min(saved, 99)
             }
             startPercentTimer()
-            startLineTimer()
         }
+        // .task is cancelled automatically when this view goes away
+        .task { await rotateLines() }
     }
 
     // Bundle version string from Info.plist
@@ -182,24 +183,19 @@ struct ShieldLoadingView: View {
         }
     }
 
-    // Line timer — rotates through boot log lines
+    private func rotateLines() async {
+        while !isComplete {
+            try? await Task.sleep(for: .seconds(Double.random(in: 2.5...4.5)))
+            guard !Task.isCancelled, !isComplete else { return }
 
-    private func startLineTimer() {
-        scheduleNextLine()
-    }
-
-    private func scheduleNextLine() {
-        let delay = Double.random(in: 2.5...4.5)
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            guard !isComplete else { return }
             withAnimation(.easeInOut(duration: 0.4)) { lineOpacity = 0.0 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                var next = bootLines.randomElement()!
-                while next == currentLine { next = bootLines.randomElement()! }
-                currentLine = next
-                withAnimation(.easeInOut(duration: 0.4)) { lineOpacity = 1.0 }
-            }
-            scheduleNextLine()
+            try? await Task.sleep(for: .seconds(0.4))
+            guard !Task.isCancelled else { return }
+
+            var next = bootLines.randomElement()!
+            while next == currentLine { next = bootLines.randomElement()! }
+            currentLine = next
+            withAnimation(.easeInOut(duration: 0.4)) { lineOpacity = 1.0 }
         }
     }
 }

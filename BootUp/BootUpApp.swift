@@ -128,10 +128,12 @@ struct BootUpApp: App {
     }
 
     private func handleTimerComplete() {
+        let finishedBoot = bootID
         ShieldOrchestrator.shared.completeBoot(forBundleID: targetBundleID) { result in
             switch result {
             case .deepLinking:
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    guard bootID == finishedBoot else { return }
                     withAnimation(.easeInOut(duration: 0.3)) {
                         launchState = .main
                     }
