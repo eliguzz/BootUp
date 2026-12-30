@@ -244,19 +244,19 @@ class SharedDataManager {
         }
     }
 
-    func bootProgress(forBundleID bundleID: String) -> Int? {
-        bootProgressStore[bundleID]
+    func bootProgress(forKey key: String) -> Int? {
+        bootProgressStore[key]
     }
 
-    func setBootProgress(_ percent: Int, forBundleID bundleID: String) {
+    func setBootProgress(_ percent: Int, forKey key: String) {
         var current = bootProgressStore
-        current[bundleID] = percent
+        current[key] = percent
         bootProgressStore = current
     }
 
-    func clearBootProgress(forBundleID bundleID: String) {
+    func clearBootProgress(forKey key: String) {
         var current = bootProgressStore
-        current.removeValue(forKey: bundleID)
+        current.removeValue(forKey: key)
         bootProgressStore = current
     }
 

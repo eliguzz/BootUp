@@ -30,15 +30,17 @@ class ShieldOrchestrator {
     // Callback fires when the orchestrator finishes its work — either
     // immediately (manual return, failure) or after the deep link returns.
     func completeBoot(
-        forBundleID bundleID: String,
+        forKey key: String,
         completion: @escaping (BootCompletion) -> Void
     ) {
-        guard let token = findToken(forBundleID: bundleID) else {
-            //  No token for bundleID
+        guard let token = findToken(forKey: key) else {
+            //  App isn't in the locked list anymore
             completion(.failed)
             return
         }
 
+        // if the user hasn't identified the app yet empty
+        let bundleID = data.bundleIDs[key] ?? ""
         let gracePeriodMinutes = effectiveGracePeriod(for: token)
 
         let profile = ApplicationProfile(applicationToken: token)
@@ -56,8 +58,6 @@ class ShieldOrchestrator {
                 return nativeURL
             }
 
-            // added user shortcut link option
-            let key = data.stableKey(for: token)
             if let shortcutName = data.shortcutNames[key],
                !shortcutName.isEmpty {
                 var components = URLComponents()
@@ -92,16 +92,9 @@ class ShieldOrchestrator {
     }
 
 
-    private func findToken(forBundleID bundleID: String) -> ApplicationToken? {
-        let allBundleIDs = data.bundleIDs
-        guard let matchingKey = allBundleIDs.first(
-            where: { $0.value == bundleID }
-        )?.key else {
-            return nil
-        }
-
-        return data.activitySelection.applicationTokens.first {
-            data.stableKey(for: $0) == matchingKey
+    private func findToken(forKey key: String) -> ApplicationToken? {
+        data.activitySelection.applicationTokens.first {
+            data.stableKey(for: $0) == key
         }
     }
 

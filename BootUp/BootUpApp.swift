@@ -19,6 +19,7 @@ struct BootUpApp: App {
     @Environment(\.scenePhase) private var scenePhase
     
     @State private var targetBundleID: String = ""
+    @State private var targetKey: String = ""
     @State private var targetAppName: String = ""
     @State private var shieldDuration: Double = 30
     @State private var isAwaitingManualReturn: Bool = false
@@ -55,6 +56,7 @@ struct BootUpApp: App {
                     ShieldLoadingView(
                         appName: targetAppName,
                         bundleID: targetBundleID,
+                        appKey: targetKey,
                         totalDuration: shieldDuration,
                         bootID: bootID,
                         onComplete: { [staleBoot = bootID] in
@@ -119,6 +121,7 @@ struct BootUpApp: App {
         let name = SharedDataManager.shared.appNames[key] ?? "APP"
 
         targetBundleID = bundle
+        targetKey      = key
         targetAppName  = name
         shieldDuration = duration
         bootID = UUID()
@@ -129,7 +132,7 @@ struct BootUpApp: App {
 
     private func handleTimerComplete() {
         let finishedBoot = bootID
-        ShieldOrchestrator.shared.completeBoot(forBundleID: targetBundleID) { result in
+        ShieldOrchestrator.shared.completeBoot(forKey: targetKey) { result in
             switch result {
             case .deepLinking:
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
